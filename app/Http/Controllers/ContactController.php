@@ -3,29 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contact;
-use App\Services\DatabaseManager;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+
 
 class ContactController extends Controller
 {
-    protected $db;
-
-    public function __construct(DatabaseManager $db)
-    {
-        $this->db = $db;
-    }
-
     public function index(Request $request)
     {
         $q = $request->query('q');
         if ($q) {
             $contacts = Contact::where('name', 'LIKE', "%{$q}%")
-                ->orderBy('id', 'desc')->paginate(10)->withQueryString();
+                ->orderBy('id', 'desc')
+                ->paginate(10)
+                ->withQueryString();
         } else {
             $contacts = Contact::orderBy('id', 'desc')->paginate(10);
         }
+
         return view('contacts.index', compact('contacts', 'q'));
     }
 
@@ -44,27 +38,23 @@ class ContactController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        $this->db->insert('contacts', array_merge($validated, [
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]));
+        Contact::create($validated);
 
         return redirect()->route('contacts.index')->with('success', 'Contact created.');
     }
 
-    public function show($id)
+    // route model binding
+    public function show(Contact $contact)
     {
-        $contact = Contact::findOrFail($id);
         return view('contacts.show', compact('contact'));
     }
 
-    public function edit($id)
+    public function edit(Contact $contact)
     {
-        $contact = Contact::findOrFail($id);
         return view('contacts.edit', compact('contact'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, Contact $contact)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -74,26 +64,20 @@ class ContactController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        $this->db->update('contacts', $id, array_merge($validated, [
-            'updated_at' => now(),
-        ]));
+        $contact->update($validated);
 
         return redirect()->route('contacts.index')->with('success', 'Contact updated.');
     }
 
-    public function destroy($id)
+    public function destroy(Contact $contact)
     {
-        $this->db->delete('contacts', $id);
+        $contact->delete();
         return redirect()->route('contacts.index')->with('success', 'Contact deleted.');
     }
 
     public function export()
     {
         $filename = 'contacts.csv';
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
-        ];
 
         $callback = function () {
             $handle = fopen('php://output', 'w');
@@ -106,6 +90,9 @@ class ContactController extends Controller
             fclose($handle);
         };
 
-        return new StreamedResponse($callback, 200, $headers);
+        return response()->streamDownload($callback, $filename, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
     }
 }

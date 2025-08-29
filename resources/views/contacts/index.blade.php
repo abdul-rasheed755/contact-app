@@ -1,5 +1,4 @@
 @extends('layouts.app')
-
 @section('content')
 <div class="d-flex justify-content-between mb-3">
   <form method="GET" action="{{ route('contacts.index') }}" class="d-flex">
@@ -20,8 +19,9 @@
         <td>
           <a href="{{ route('contacts.show', $c->id) }}" class="btn btn-sm btn-info">View</a>
           <a href="{{ route('contacts.edit', $c->id) }}" class="btn btn-sm btn-warning">Edit</a>
-          <form method="POST" action="{{ route('contacts.destroy', $c->id) }}" class="d-inline">
-            @csrf @method('DELETE')
+          <form method="POST" action="{{ route('contacts.destroy', $c->id) }}" class="d-inline" onsubmit="return confirm('Delete this contact?')">
+            @csrf
+            @method('DELETE')
             <button class="btn btn-sm btn-danger">Delete</button>
           </form>
         </td>
@@ -31,5 +31,6 @@
     @endforelse
   </tbody>
 </table>
+
 {{ $contacts->links() }}
 @endsection

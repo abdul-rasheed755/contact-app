@@ -1,43 +1,47 @@
-@extends('layouts.app')
+
+@extends('app')
 
 @section('content')
-<div class="card">
-  <div class="card-header">Create Contact</div>
-  <div class="card-body">
-    <form method="POST" action="{{ route('contacts.store') }}">
-      @csrf
+<h3>Create New Contact</h3>
 
-      <div class="mb-3">
-        <label>Name *</label>
-        <input class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" required>
-        @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
-      </div>
-
-      <div class="mb-3">
-        <label>Phone 1 *</label>
-        <input class="form-control @error('phone_number_1') is-invalid @enderror" name="phone_number_1" value="{{ old('phone_number_1') }}" required>
-        @error('phone_number_1') <div class="invalid-feedback">{{ $message }}</div> @enderror
-      </div>
-
-      <div class="mb-3">
-        <label>Phone 2</label>
-        <input class="form-control @error('phone_number_2') is-invalid @enderror" name="phone_number_2" value="{{ old('phone_number_2') }}">
-        @error('phone_number_2') <div class="invalid-feedback">{{ $message }}</div> @enderror
-      </div>
-
-      <div class="mb-3">
-        <label>Email</label>
-        <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}">
-        @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
-      </div>
-
-      <div class="mb-3">
-        <label>Notes</label>
-        <textarea class="form-control" name="notes">{{ old('notes') }}</textarea>
-      </div>
-
-      <button class="btn btn-primary">Save</button>
-    </form>
+@if ($errors->any())
+  <div class="alert alert-danger">
+      <ul>
+          @foreach ($errors->all() as $error)
+              <li>{{ $error }}</li>
+          @endforeach
+      </ul>
   </div>
-</div>
+@endif
+
+<form action="{{ route('contacts.store') }}" method="POST">
+    @csrf
+    <div class="mb-3">
+        <label class="form-label">Name *</label>
+        <input type="text" name="name" class="form-control" value="{{ old('name') }}" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Phone Number 1 *</label>
+        <input type="text" name="phone_number_1" class="form-control" value="{{ old('phone_number_1') }}" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Phone Number 2</label>
+        <input type="text" name="phone_number_2" class="form-control" value="{{ old('phone_number_2') }}">
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" value="{{ old('email') }}">
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control">{{ old('notes') }}</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a href="{{ route('contacts.index') }}" class="btn btn-secondary">Cancel</a>
+</form>
 @endsection
